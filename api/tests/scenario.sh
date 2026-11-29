@@ -20,3 +20,44 @@ echo "GET /api/etudiants sans jeton : attendu 401, obtenu $code"
 E=$(curl -s -X POST "$B/api/auth/connexion" -H "Content-Type: application/json" -d '{"email":"etudiant1@fst.mr","motDePasse":"Etu2026!"}' | python -c "import sys,json; print(json.load(sys.stdin)['jeton'])")
 code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$B/api/notes" -H "Authorization: Bearer $E" -H "Content-Type: application/json" -d '{"etudiantId":3,"matiereId":1,"valeur":15}')
 echo "POST /api/notes par étudiant : attendu 403, obtenu $code"
+
+
+# Tests complémentaires
+
+# Consultation des ressources par un étudiant
+for route in moi matieres notes notes/1 etudiants/3/moyenne
+do
+    code=$(curl -s -o /dev/null -w "%{http_code}" \
+    "$B/api/$route" -H "Authorization: Bearer $E")
+    echo "GET /api/$route : attendu 200, obtenu $code"
+done
+
+# Mauvais mot de passe
+code=$(curl -s -o /dev/null -w "%{http_code}" \
+-X POST "$B/api/auth/connexion" \
+-H "Content-Type: application/json" \
+-d '{"email":"etudiant1@fst.mr","motDePasse":"incorrect"}')
+echo "Mauvais mot de passe : attendu 401, obtenu $code"
+
+# E-mail inexistant
+code=$(curl -s -o /dev/null -w "%{http_code}" \
+-X POST "$B/api/auth/connexion" \
+-H "Content-Type: application/json" \
+-d '{"email":"inconnu@fst.mr","motDePasse":"Etu2026!"}')
+echo "E-mail inexistant : attendu 401, obtenu $code"
+
+# Absence de jeton
+code=$(curl -s -o /dev/null -w "%{http_code}" \
+"$B/api/notes")
+echo "GET /api/notes sans jeton : attendu 401, obtenu $code"
+
+# Jeton tronqué
+code=$(curl -s -o /dev/null -w "%{http_code}" \
+"$B/api/notes" -H "Authorization: Bearer ${E:0:-10}")
+echo "Jeton tronqué : attendu 401, obtenu $code"
+
+# Deuxième suppression
+code=$(curl -s -o /dev/null -w "%{http_code}" \
+-X DELETE "$B/api/notes/$id" \
+-H "Authorization: Bearer $T")
+echo "Deuxième DELETE : attendu 404, obtenu $code"
