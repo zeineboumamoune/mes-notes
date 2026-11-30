@@ -1,19 +1,53 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <title>Mes notes — Notes de l'étudiant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mes notes — Mes notes</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Notes de l'étudiant</h1>
 
-  <ul>
-    <li>Mathématiques : 15/20</li>
-    <li>Informatique : 17/20</li>
-    <li>Réseaux : 14/20</li>
-  </ul>
+  <header class="barre">
+    <p class="logo">Mes notes</p>
+    <nav>
+      <a href="mes-notes.html">Mes notes</a>
+      <a href="moyenne.html">Ma moyenne</a>
+      <a href="saisie.html">Espace enseignant</a>
+    </nav>
+  </header>
 
-  <a href="index.html">Retour à l'accueil</a>
+  <main>
+    <h1>Notes de l'étudiant</h1>
+    <p id="message" role="status"></p>
+
+    <section id="cartes">
+      <h2>Liste des notes</h2>
+
+      <article class="carte">
+        <h3>Mathématiques</h3>
+        <p>15/20</p>
+        <time datetime="2026-11-10">10/11/2026</time>
+      </article>
+
+      <article class="carte">
+        <h3>Informatique</h3>
+        <p>17/20</p>
+        <time datetime="2026-11-10">10/11/2026</time>
+      </article>
+
+      <article class="carte">
+        <h3>Réseaux</h3>
+        <p>14/20</p>
+        <time datetime="2026-11-10">10/11/2026</time>
+      </article>
+
+    </section>
+  </main>
+
+  <footer>FST — Master sécurité — 2026</footer>
+
+  <script src="js/api.js" defer></script>
+  <script src="js/notes.js" defer></script>
 </body>
 </html>

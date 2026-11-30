@@ -82,3 +82,24 @@ données dans les cas étudiés.
 
 Ces résultats ne garantissent toutefois pas
 l'absence de toute vulnérabilité.
+## Validation
+
+La validation côté client peut être contournée en supprimant
+l'attribut max avec l'inspecteur du navigateur.
+
+L'API refuse la note 25 avec le code HTTP 400 Bad Request.
+
+La validation côté serveur est donc indispensable.
+Il ne faut jamais faire confiance aux données du client.
+
+
+## XSS stockée
+
+- Charge utilisée : <img src=x onerror="alert('Test XSS')">
+- Victime : l'étudiant qui consulte ses notes.
+- Cause : utilisation de innerHTML avec les données de l'API.
+- Risque : vol du jeton stocké dans sessionStorage.
+- Correction : utilisation de createElement et textContent.
+- Résultat : le commentaire est affiché comme du texte,
+  sans exécution de JavaScript.
+
