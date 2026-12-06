@@ -114,3 +114,10 @@ et être exposé.
 Solutions possibles :
 - Utiliser un cookie HttpOnly avec l'attribut SameSite.
 - Utiliser un ticket à usage unique, valable quelques secondes.
+## XSS dans le relevé JSP
+
+- Charge utilisée : <script>alert(1)</script>
+- Cause : affichage direct du commentaire avec ${n.commentaire}.
+- Correction : utilisation de <c:out value="${n.commentaire}"/>.
+- Résultat : le script est affiché comme du texte
+  (&lt;script&gt;alert(1)&lt;/script&gt;) sans exécution de JavaScript.

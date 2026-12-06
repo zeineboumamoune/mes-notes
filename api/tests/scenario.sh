@@ -61,3 +61,42 @@ code=$(curl -s -o /dev/null -w "%{http_code}" \
 -X DELETE "$B/api/notes/$id" \
 -H "Authorization: Bearer $T")
 echo "Deuxième DELETE : attendu 404, obtenu $code"
+# Tests API Java - Séance 6
+
+J=http://localhost:8080
+
+# GET /api/matieres
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/api/matieres")
+echo "GET Java /api/matieres : attendu 200, obtenu $code"
+
+# GET /api/notes?etudiant=3
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/api/notes?etudiant=3")
+echo "GET Java /api/notes?etudiant=3 : attendu 200, obtenu $code"
+
+# Identifiant invalide
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/api/notes?etudiant=abc")
+echo "GET Java etudiant=abc : attendu 400, obtenu $code"
+
+# Tentative injection SQL
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/api/notes?etudiant=3%20OR%201=1")
+echo "GET Java injection OR : attendu 400, obtenu $code"
+
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/api/notes?etudiant=3%20UNION%20SELECT%201")
+echo "GET Java injection UNION : attendu 400, obtenu $code"
+
+# Protection de WEB-INF
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/releve?etudiant=3")
+echo "GET Java /releve : attendu 200, obtenu $code"
+
+code=$(curl -s -o /dev/null -w "%{http_code}" "$J/WEB-INF/releve.jsp")
+echo "GET Java /WEB-INF/releve.jsp : attendu 404, obtenu $code"
+
+# Validation des notes
+code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$J/releve" \
+-d "etudiant=3&matiereId=1&valeur=25&commentaire=Test")
+echo "POST Java valeur=25 : attendu 400, obtenu $code"
+
+# Ajout d'une note valide
+code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$J/releve" \
+-d "etudiant=3&matiereId=3&valeur=17&commentaire=Test")
+echo "POST Java note valide : attendu 302, obtenu $code"
