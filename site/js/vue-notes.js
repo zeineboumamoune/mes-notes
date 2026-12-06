@@ -1,19 +1,8 @@
-async function afficherNotes() {
-    if (!jeton()) {
-        location.href = "index.html";
-        return;
-    }
 
-    try {
-        const matieres = await appeler("/api/matieres");
-        const notes = await appeler("/api/notes");
-
+const Vue = {
+    afficherNotes(notes, nomMatiere, estInsuffisante) {
         const cartes = document.querySelector("#cartes");
         cartes.textContent = "";
-
-        function nomMatiere(id) {
-            return matieres.find(m => m.id === id)?.intitule;
-        }
 
         for (const n of notes) {
             const carte = document.createElement("article");
@@ -30,18 +19,26 @@ async function afficherNotes() {
 
             carte.append(titre, valeur, commentaire);
 
-            if (n.valeur < 10) {
+            if (estInsuffisante(n)) {
                 carte.classList.add("insuffisant");
-                carte.querySelector("p").textContent += " (insuffisant)";
+                valeur.textContent += " (insuffisant)";
             }
 
             cartes.append(carte);
         }
+    },
 
-    } catch (err) {
-        document.querySelector("#message").textContent = err.message;
+    annoncer(texte) {
+        const banniere = document.querySelector("#banniere");
+        banniere.textContent = texte;
+        banniere.hidden = false;
+
+        setTimeout(() => {
+            banniere.hidden = true;
+        }, 5000);
+    },
+
+    erreur(texte) {
+        document.querySelector("#message").textContent = texte;
     }
-}
-
-afficherNotes();
-
+};

@@ -1,4 +1,4 @@
-# Registre des failles
+# Registre des failles
 
 
 
@@ -103,3 +103,14 @@ Il ne faut jamais faire confiance aux données du client.
 - Résultat : le commentaire est affiché comme du texte,
   sans exécution de JavaScript.
 
+## Temps réel
+
+Le jeton d'authentification est transmis dans l'URL de la connexion SSE
+car EventSource ne permet pas d'envoyer un en-tête Authorization.
+
+Risque : le jeton peut apparaître dans les journaux du serveur
+et être exposé.
+
+Solutions possibles :
+- Utiliser un cookie HttpOnly avec l'attribut SameSite.
+- Utiliser un ticket à usage unique, valable quelques secondes.
