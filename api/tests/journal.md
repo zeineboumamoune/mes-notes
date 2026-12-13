@@ -390,3 +390,192 @@ Conclusion : Tous les codes HTTP obtenus
 correspondent aux codes attendus.
 Le scénario récupère les jetons dynamiquement
 sans les coder en dur.
+
+# TP7 — Spring Boot et JPA
+
+## Étape 0 — Initialisation
+
+Le serveur Tomcat est intégré à Spring Boot.
+
+@SpringBootApplication regroupe :
+- @SpringBootConfiguration
+- @EnableAutoConfiguration
+- @ComponentScan
+
+Configuration :
+- spring.application.name : nom de l'application.
+- server.port : port 8081.
+- spring.datasource.url : base H2 en mémoire.
+- ddl-auto=create-drop : création et suppression des tables.
+- show-sql=true : affichage des requêtes SQL.
+- defer-datasource-initialization=true : exécution de data.sql
+  après la création des tables.
+
+La configuration de la datasource et Hibernate remplacent
+les principales responsabilités de la classe Base.
+
+## Étape 1 — Entités JPA
+
+Le constructeur sans argument permet à JPA
+d'instancier les entités.
+
+Hibernate génère automatiquement les tables.
+Les noms etudiant_id et matiere_id suivent
+la convention de nommage SQL.
+
+@ManyToOne crée une relation entre Note et Matiere
+avec une clé étrangère.
+
+La base H2 en mémoire est réinitialisée au redémarrage.
+
+## Étape 2 — Repositories
+
+Spring Data JPA génère les implémentations des
+repositories au démarrage.
+
+La faute findByEtudiantIdd provoque une
+QueryCreationException, car la propriété etudiantIdd
+n'existe pas.
+
+JPQL manipule les entités et leurs attributs,
+alors que SQL manipule les tables et leurs colonnes.
+
+Le paramètre :id est lié à la requête et non
+concaténé, ce qui protège contre l'injection SQL.
+
+## Étape 3 — MatiereController
+
+GET /api/matieres retourne 200 et cinq matières.
+
+Spring fournit le repository au constructeur :
+c'est l'injection de dépendances.
+
+Après déplacement du contrôleur dans mr.fst.autre,
+la route retourne 404, car ce paquet se trouve
+hors du périmètre du Component Scanning.
+
+Après restauration, la route retourne 200.
+
+Contrairement à MatieresServlet, Spring gère
+le routage et la sérialisation JSON.
+
+## Étape 4 — Service et DTO
+
+L'étudiant 3 possède deux notes : 15.5 et 9.
+Sa moyenne pondérée est 12.25 et admis=true.
+
+Le retour direct de l'entité Note expose un objet
+matiere complet au lieu du seul matiereId.
+
+Le DTO permet :
+- De respecter le contrat de l'API.
+- De limiter l'exposition des données internes.
+
+Architecture en couches :
+- Présentation : MatiereController, NoteController,
+  GestionErreurs.
+- Métier : NoteService, DonneeInvalide.
+- Accès aux données : MatiereRepository, NoteRepository.
+- Modèle : Matiere, Note.
+- DTO : NoteVue, NouvelleNote, Correction, Moyenne.
+
+## Étape 5 — Publication, correction et suppression
+
+| Requête | Code obtenu | Résultat |
+|---|---|---|
+| POST /api/notes | 201 | Location: /api/notes/6 |
+| PATCH /api/notes/6 | 200 | Valeur modifiée à 16 |
+| DELETE /api/notes/6 | 204 | Note supprimée |
+
+Les opérations correspondent aux instructions
+SQL INSERT, UPDATE et DELETE.
+
+Hibernate détecte les modifications des entités
+gérées grâce au Dirty Checking.
+
+Sans @Transactional :
+- PATCH retourne la valeur 18.
+- GET retourne encore la valeur 15.5.
+
+La modification n'est donc pas persistée.
+L'annotation a été restaurée.
+
+Le PATCH contenant valeur=12 et etudiantId=9
+modifie uniquement la valeur.
+L'identifiant de l'étudiant reste 3.
+
+Le DTO Correction limite les champs modifiables
+et protège contre le Mass Assignment.
+
+## Étape 6 — Gestion des erreurs
+
+| Test | Code obtenu |
+|---|---|
+| etudiant=abc | 400 |
+| Injection SQL | 400 |
+| Note inexistante | 404 |
+| Valeur supérieure à 20 | 400 |
+| Matière inconnue | 400 |
+| JSON mal formé | 400 |
+| Paramètre absent | 400 |
+
+@RestControllerAdvice centralise les erreurs.
+Les réponses contiennent erreur, message et champs,
+sans trace Java dans les cas testés.
+
+Spring refuse l'injection avant l'accès au repository
+lors de la conversion du paramètre en Long.
+
+Avec un paramètre String, la liaison des paramètres
+JPQL reste une protection contre l'injection SQL.
+
+## Étape 7 — Optimisation
+
+Avant JOIN FETCH : 3 requêtes SELECT.
+Après JOIN FETCH : 1 requête SELECT.
+
+Pour 30 notes associées à 30 matières différentes,
+la première approche peut produire 31 requêtes.
+
+Il s'agit du problème N+1.
+
+EAGER : chargement immédiat des données associées.
+LAZY : chargement différé.
+
+@ManyToOne : EAGER par défaut.
+@OneToMany : LAZY par défaut.
+
+## Étape 8 — Tests et comparaison
+
+Les 11 tests automatisés de l'API Spring ont réussi.
+
+| Tâche | TP6 — Servlet | TP7 — Spring Boot |
+|---|---|---|
+| Routage | Servlet et doGet/doPost | Spring MVC et annotations |
+| Conversion des paramètres | Conversion manuelle | Spring MVC |
+| Connexion à la base | Base et JDBC | DataSource et Spring Boot |
+| Requêtes SQL | DAO et PreparedStatement | JPA et Hibernate |
+| Production du JSON | Construction manuelle | Jackson |
+| Validation | Vérifications manuelles | Jakarta Validation |
+| Transactions | JDBC | Spring et @Transactional |
+
+Nombre de lignes Java :
+- TP6 : 325 lignes.
+- TP7 : 432 lignes.
+- Total : 757 lignes.
+
+Le TP7 contient davantage de classes et de fonctionnalités.
+Le framework réduit cependant les tâches techniques
+à réaliser manuellement.
+
+## Sécurité
+
+Un POST sans jeton retourne HTTP 201 avec
+Location: /api/notes/6.
+
+L'API Spring ne possède donc pas encore de mécanisme
+d'authentification ni de contrôle d'accès.
+
+La validation et la protection contre les injections SQL
+ne remplacent pas l'autorisation des utilisateurs.
+

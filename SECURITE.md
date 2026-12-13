@@ -121,3 +121,50 @@ Solutions possibles :
 - Correction : utilisation de <c:out value="${n.commentaire}"/>.
 - Résultat : le script est affiché comme du texte
   (&lt;script&gt;alert(1)&lt;/script&gt;) sans exécution de JavaScript.
+
+## Séance 7 — Sécurité de l'API Spring Boot
+
+### Protections vérifiées
+
+- Validation des données côté serveur avec Jakarta Validation.
+- Rejet des notes supérieures à 20 : HTTP 400.
+- Rejet des paramètres non numériques : HTTP 400.
+- Rejet des tentatives d'injection SQL grâce au typage
+  des paramètres et aux requêtes paramétrées de JPA.
+- Rejet des requêtes JSON mal formées : HTTP 400.
+- Gestion centralisée des exceptions avec @RestControllerAdvice.
+- Absence de traces Java dans les réponses d'erreur testées.
+- Protection contre la modification de champs non autorisés
+  grâce aux DTO. Le champ etudiantId envoyé dans un PATCH
+  est ignoré et conserve sa valeur initiale.
+- Gestion des transactions avec @Transactional.
+
+### Protections manquantes
+
+- Authentification des utilisateurs.
+- Autorisation selon les rôles.
+- Contrôle de l'accès aux notes des autres étudiants.
+- Protection des opérations POST, PATCH et DELETE.
+- Chiffrement des communications avec HTTPS.
+
+### Conclusion
+
+Spring Boot et JPA facilitent la validation des données,
+la gestion des erreurs et la prévention des injections SQL.
+
+Cependant, ces mécanismes ne remplacent pas
+l'authentification et le contrôle d'accès.
+L'intégration de Spring Security reste nécessaire
+pour sécuriser les ressources de cette API.
+
+
+### Test sans authentification
+
+POST /api/notes sans jeton :
+- Code obtenu : HTTP 201 Created.
+- Location : /api/notes/6.
+
+La création d'une note est possible sans authentification.
+Cette absence de contrôle d'accès constitue une faille
+de sécurité de l'API actuelle.
+

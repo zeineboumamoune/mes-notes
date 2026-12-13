@@ -100,3 +100,50 @@ echo "POST Java valeur=25 : attendu 400, obtenu $code"
 code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$J/releve" \
 -d "etudiant=3&matiereId=3&valeur=17&commentaire=Test")
 echo "POST Java note valide : attendu 302, obtenu $code"
+
+# Tests API Spring Boot - Seance 7
+
+B3=http://localhost:8081
+
+echo "===== Tests Spring Boot ====="
+
+test_spring() {
+    attendu=$1
+    shift
+    code=$(curl -s -o /dev/null -w "%{http_code}" "$@")
+    echo "$* : attendu $attendu, obtenu $code"
+}
+
+test_spring 200 "$B3/api/matieres"
+test_spring 200 "$B3/api/notes?etudiant=3"
+test_spring 200 "$B3/api/etudiants/3/moyenne"
+
+test_spring 400 "$B3/api/notes?etudiant=abc"
+test_spring 400 "$B3/api/notes?etudiant=3%20OR%201%3D1"
+
+reponse=$(curl -s -w "\n%{http_code}" \
+-X POST "$B3/api/notes" \
+-H "Content-Type: application/json" \
+-d '{"etudiantId":4,"matiereId":2,"valeur":14.5,"commentaire":"Test Spring"}')
+
+code=$(echo "$reponse" | tail -n 1)
+id=$(echo "$reponse" | sed '$d' | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
+
+echo "POST Spring : attendu 201, obtenu $code"
+
+test_spring 400 -X POST "$B3/api/notes" \
+-H "Content-Type: application/json" \
+-d '{"etudiantId":4,"matiereId":2,"valeur":25}'
+
+test_spring 400 -X POST "$B3/api/notes" \
+-H "Content-Type: application/json" \
+-d '{"valeur":'
+
+test_spring 200 -X PATCH "$B3/api/notes/$id" \
+-H "Content-Type: application/json" \
+-d '{"valeur":16}'
+
+test_spring 204 -X DELETE "$B3/api/notes/$id"
+
+test_spring 404 -X DELETE "$B3/api/notes/$id"
+
