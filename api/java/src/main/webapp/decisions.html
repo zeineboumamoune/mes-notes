@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des réclamations</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="modele-decisions.js" defer></script>
+    <script src="vue-decisions.js" defer></script>
+    <script src="controleur-decisions.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <h1>Gestion des réclamations</h1>
+        <p>Espace enseignant</p>
+    </header>
+
+    <main class="container">
+        <section class="filter-section">
+            <label for="filtre-matiere">Filtrer par matière :</label>
+            <select id="filtre-matiere">
+                <option value="">Toutes les matières</option>
+            </select>
+        </section>
+
+        <p id="message-global" class="message" role="status" aria-live="polite"></p>
+
+        <section>
+            <h2>Réclamations à traiter</h2>
+            <div id="liste-reclamations">
+                <p>Chargement des réclamations...</p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
